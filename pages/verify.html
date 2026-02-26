@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Certificate - SafePhone Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --success: #10b981; --danger: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .verify-wrapper { min-height: calc(100vh - 140px); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .verify-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+        .verify-header {
+            background: linear-gradient(135deg, var(--primary) 0%, #06b6d4 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: white;
+        }
+        .verify-icon {
+            width: 80px; height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+        .verify-icon svg { width: 40px; height: 40px; }
+        .verify-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
+        .verify-header p { opacity: 0.9; margin-top: 0.5rem; }
+        .verify-body { padding: 2.5rem 2rem; }
+        .form-label { font-weight: 600; color: #1e293b; }
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        .btn-verify {
+            background: linear-gradient(135deg, var(--primary) 0%, #06b6d4 100%);
+            border: none;
+            color: white;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            width: 100%;
+        }
+        .result-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .status-valid { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .status-invalid { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .result-row:last-child { border-bottom: none; }
+        .result-label { color: #64748b; font-size: 0.875rem; }
+        .result-value { color: #1e293b; font-weight: 500; }
+        .alert { border-radius: 12px; border: none; margin-bottom: 1rem; }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-danger { background: #fee2e2; color: #991b1b; }
+        .footer {
+            background: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                SafePhone Agent
+            </a>
+            <div>
+                <a href="login.php" class="btn btn-sm btn-outline-primary">Login</a>
+                <a href="register.php" class="btn btn-sm btn-primary ms-2">Register</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="verify-wrapper">
+        <div class="verify-card">
+            <div class="verify-header">
+                <div class="verify-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+                <h1 class="verify-title">Verify Certificate</h1>
+                <p>Check the validity of a SafePhone Agent certification</p>
+            </div>
+            <div class="verify-body">
+                <div id="alertContainer"></div>
+                <form id="verifyForm">
+                    <div class="mb-3">
+                        <label class="form-label" for="certId">Certificate ID</label>
+                        <input type="text" class="form-control" id="certId" placeholder="Enter certificate ID" required>
+                    </div>
+                    <button type="submit" class="btn btn-verify">Verify Certificate</button>
+                </form>
+                <div id="resultCard" class="result-card">
+                    <div class="result-header">
+                        <div id="statusIcon"></div>
+                        <div id="statusBadge" class="status-badge"></div>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Certificate ID</span>
+                        <span class="result-value" id="resultId">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Holder Name</span>
+                        <span class="result-value" id="resultName">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Email</span>
+                        <span class="result-value" id="resultEmail">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Status</span>
+                        <span class="result-value" id="resultStatus">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Valid From</span>
+                        <span class="result-value" id="resultValidFrom">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Expires On</span>
+                        <span class="result-value" id="resultExpires">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <p class="mb-0">© 2026 SafePhone Agent Certification Portal. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const cls = type === 'success' ? 'alert-success' : 'alert-danger';
+            container.innerHTML = '<div class="alert ' + cls + '">' + message + '</div>';
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const certId = document.getElementById('certId').value.trim();
+            if (!certId) {
+                showAlert('Please enter a certificate ID', 'danger');
+                return;
+            }
+            // For now, show a demo result (will be connected to backend later)
+            showAlert('Certificate verification will be available after database setup', 'danger');
+        });
+        
+        // Check URL for cert ID
+        window.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            const certId = params.get('id');
+            if (certId) {
+                document.getElementById('certId').value = certId;
+            }
+        });
+    </script>
+</body>
+</html>

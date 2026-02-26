@@ -1,0 +1,38 @@
+# SafePhone Agent Certification Portal
+# Apache URL Rewriting Configuration
+
+RewriteEngine On
+RewriteBase /safephoneagent/
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# Prevent access to sensitive files
+<FilesMatch "\.(env|sql|md|log|ini)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route pages (hide .php)
+RewriteRule ^login$ pages/login.php [L]
+RewriteRule ^register$ pages/register.php [L]
+RewriteRule ^verify$ pages/verify.html [L]
+RewriteRule ^dashboard$ pages/dashboard/agent.php [L]
+RewriteRule ^dashboard/admin$ pages/dashboard/admin.php [L]
+RewriteRule ^dashboard/agent$ pages/dashboard/agent.php [L]
+RewriteRule ^dashboard/super-admin$ pages/dashboard/super-admin.php [L]
+
+# Public handlers
+RewriteRule ^public/([a-zA-Z0-9_-]+)$ public/$1.php [L]
